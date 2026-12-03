@@ -77,3 +77,52 @@ export function motifsDepuisDomaines(p: Profession, ids: string[]): MotifDraft[]
   }));
   return [{ ...conf.motifParDefaut }, ...parDomaine];
 }
+
+/* ---------------------------------------------------------------------------------------------- */
+/* Sites internet : un 3e métier, notaire, qui n'a que le site (pas d'espace pro clotere-pro).      */
+/* Les notaires gardent leur espace sur notaire.clotere.fr (app cloterenotaire) ; leur site est    */
+/* servi par clotere-pro sur site.clotere.fr/<slug>.                                               */
+
+export type MetierSite = Profession | "notaire";
+
+/** Adresse publique des sites, par métier. */
+export const SITE_URL_METIER: Record<MetierSite, string> = {
+  avocat: "https://avocat.clotere.fr",
+  comptable: "https://comptable.clotere.fr",
+  notaire: "https://site.clotere.fr",
+};
+
+/** Page de présentation de l'offre « site internet » (lien « Site créé avec Clotere »). */
+export const OFFRE_SITE_URL: Record<MetierSite, string> = {
+  avocat: "https://avocat.clotere.fr/produit/creation-site-internet-avocat",
+  comptable: "https://comptable.clotere.fr/produit/creation-site-internet-expert-comptable",
+  notaire: "https://notaire.clotere.fr/solutions/creation-site-internet-notaire",
+};
+
+/** Métier des sites servis sur cet hôte : site.clotere.fr = notaires, sinon comme professionFromHost. */
+export function metierSiteFromHost(host: string | null | undefined): MetierSite {
+  const h = (host ?? "").split(":")[0];
+  if (h.startsWith("site.")) return "notaire";
+  return professionFromHost(h);
+}
+
+/** true sur site.clotere.fr (et site.localhost en dev). */
+export const estHoteSitesNotaires = (host: string | null | undefined) => (host ?? "").split(":")[0].startsWith("site.");
+
+/** Réglages des métiers pour les sites (titre, domaines proposés). */
+export const METIERS_SITE: Record<MetierSite, { label: string; titre: string; domaines: Domaine[] }> = {
+  avocat: { label: PROFESSIONS.avocat.label, titre: PROFESSIONS.avocat.titre, domaines: PROFESSIONS.avocat.domaines },
+  comptable: { label: PROFESSIONS.comptable.label, titre: PROFESSIONS.comptable.titre, domaines: PROFESSIONS.comptable.domaines },
+  notaire: {
+    label: "notaire", titre: "Maître",
+    // Mêmes catégories que les spécialités de la fiche notaire (Airtable info-notaire › specialites).
+    domaines: [
+      { id: "immobilier", label: "Immobilier", description: "Achat, vente, avant-contrat, prêt immobilier" },
+      { id: "successions", label: "Succession & donation", description: "Règlement de succession, donation, testament" },
+      { id: "famille", label: "Droit de la famille", description: "Mariage, PACS, contrat de mariage, divorce" },
+      { id: "patrimoine", label: "Gestion de patrimoine", description: "Transmission, démembrement, fiscalité patrimoniale" },
+      { id: "entreprise", label: "Droit de l'entreprise", description: "Création de société, cession, bail commercial" },
+      { id: "institutionnel", label: "Institutionnel", description: "Collectivités, bailleurs sociaux, promoteurs" },
+    ],
+  },
+};

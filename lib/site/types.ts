@@ -1,4 +1,4 @@
-import type { Profession } from "@/lib/professions-config";
+import type { MetierSite } from "@/lib/professions-config";
 
 /* Offre « Site internet » : types partagés par le créateur, le rendu public et l'éditeur du dashboard. */
 
@@ -46,7 +46,7 @@ export type Contenu = {
 
 /** Tout ce qu'il faut pour afficher un site (aperçu du créateur, page publique, éditeur). */
 export type SiteRendu = {
-  profession: Profession;
+  profession: MetierSite;
   template: TemplateId;
   palette: string;
   sections: SectionId[];

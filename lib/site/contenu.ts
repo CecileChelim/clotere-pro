@@ -1,11 +1,11 @@
-import { PROFESSIONS, type Profession } from "@/lib/professions-config";
+import { METIERS_SITE, PROFESSIONS, type MetierSite, type Profession } from "@/lib/professions-config";
 import type { Contenu, Formule, Taille } from "@/lib/site/types";
 
 /* Textes types du site, pré-remplis à partir des infos du cabinet. Relus pour rester sobres et conformes
    aux règles déontologiques : pas de superlatif ni de comparaison, pas de promesse de résultat. */
 
 type Entree = {
-  profession: Profession; prenom: string; nom: string; cabinet: string; ville: string;
+  profession: MetierSite; prenom: string; nom: string; cabinet: string; ville: string;
   taille: Taille; domaines: string[]; formule: Formule;
 };
 
@@ -19,8 +19,9 @@ const SPECIALITE_AVOCAT: Record<string, string> = {
 const liste = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} et ${xs[xs.length - 1]}`);
 
 export function contenuParDefaut(e: Entree): Contenu {
+  if (e.profession === "notaire") return contenuNotaire(e);
   const avocat = e.profession === "avocat";
-  const conf = PROFESSIONS[e.profession];
+  const conf = PROFESSIONS[e.profession as Profession];
   const seul = e.taille === "seul";
   const ville = e.ville || "votre ville";
   const cabinet = e.cabinet || (avocat ? "Le cabinet" : "Le cabinet");
@@ -119,6 +120,81 @@ export function contenuParDefaut(e: Entree): Contenu {
       { valeur: "48 h", label: "pour vous répondre" },
       { valeur: "Visio", label: "ou au cabinet" },
       { valeur: String(domsAffiches.length), label: avocat ? "domaines d'intervention" : "missions proposées" },
+    ],
+  };
+}
+
+/* Notaires : officiers publics, communication encadrée (pas de démarchage, pas de comparaison,
+   pas de promesse). Tarifs réglementés pour la plupart des actes. */
+function contenuNotaire(e: Entree): Contenu {
+  const conf = METIERS_SITE.notaire;
+  const seul = e.taille === "seul";
+  const ville = e.ville || "votre ville";
+  const etude = e.cabinet || "L'étude";
+  const doms = conf.domaines.filter((d) => e.domaines.includes(d.id));
+  const domsAffiches = doms.length ? doms : conf.domaines.slice(0, 4);
+  const labels = domsAffiches.map((d) => d.label.toLowerCase());
+  const titrePro = `Maître ${e.prenom} ${e.nom}`.trim();
+  const nous = seul ? { Je: "Je", vous: "je vous", Mon: "Mon" } : { Je: "Nous", vous: "nous vous", Mon: "Notre" };
+
+  return {
+    hero: {
+      surtitre: `${seul ? "Notaire" : "Office notarial"} à ${ville}`,
+      titre: "Vos projets de vie, accompagnés par votre notaire.",
+      accroche: `${etude} accompagne particuliers et entreprises : ${liste(labels)}.`,
+    },
+    apropos: {
+      titre: seul ? titrePro : etude,
+      texte: `${seul ? `Notaire à ${ville}, j'accompagne mes clients` : `Installée à ${ville}, notre étude accompagne ses clients`} dans les moments importants de leur vie : achat immobilier, union, transmission, création d'entreprise.`,
+      texte2: `${nous.Mon} rôle : sécuriser vos actes, vous expliquer chaque étape et vous conseiller en toute impartialité.`,
+      signature: seul ? `${titrePro} — Notaire` : `L'équipe de ${etude}`,
+    },
+    domaines: {
+      titre: "Domaines d'intervention",
+      intro: "Un conseil personnalisé, à chaque étape de votre projet.",
+      items: domsAffiches.map((d) => ({ titre: d.label, texte: d.description })),
+    },
+    approche: {
+      titre: seul ? "Mon approche" : "Notre approche",
+      texte: `${nous.Je} ${seul ? "prends" : "prenons"} le temps de comprendre votre projet et de vous expliquer clairement vos droits, vos options et le déroulé de votre dossier.`,
+      points: ["Écoute et disponibilité", "Étapes expliquées simplement", "Frais annoncés à l'avance"],
+    },
+    methode: {
+      titre: "Comment se déroule votre dossier",
+      etapes: [
+        { titre: "Premier échange", texte: "Nous faisons le point sur votre projet et les documents à réunir." },
+        { titre: "Préparation", texte: "Votre dossier est constitué et les vérifications nécessaires sont effectuées." },
+        { titre: "Signature", texte: "L'acte vous est expliqué avant sa signature, à l'étude ou à distance." },
+        { titre: "Suivi", texte: "Les formalités sont accomplies et vous êtes informé jusqu'à la clôture du dossier." },
+      ],
+    },
+    honoraires: {
+      titre: "Frais et émoluments",
+      texte: "La plupart des actes sont soumis à un tarif réglementé. Le montant des frais vous est présenté avant toute signature.",
+    },
+    avis: { titre: "Ils nous ont fait confiance" },
+    faq: {
+      titre: "Questions fréquentes",
+      items: [
+        { q: "Comment se déroule le premier rendez-vous ?", r: `Le premier rendez-vous permet de comprendre votre projet. À l'issue de cet échange, ${nous.vous} ${seul ? "indique" : "indiquons"} les documents à fournir et les prochaines étapes.` },
+        { q: "Combien coûte un acte chez le notaire ?", r: "La plupart des actes sont soumis à un tarif réglementé, identique dans toutes les études. Une estimation des frais vous est remise avant la signature." },
+        { q: "Peut-on signer à distance ?", r: "Oui, de nombreux actes peuvent être signés à distance, par visioconférence, grâce à l'acte authentique électronique." },
+        { q: "Puis-je choisir mon notaire ?", r: "Oui, chacun est libre de choisir son notaire, quel que soit le lieu du bien ou de son domicile." },
+      ],
+    },
+    actualites: { titre: "Actualités", items: [] },
+    contact: {
+      titre: e.formule === "rdv" ? "Prenons rendez-vous" : "Parlons de votre projet",
+      texte: e.formule === "rdv"
+        ? "Choisissez le motif, le format et le créneau qui vous conviennent. Vous recevez une confirmation par e-mail."
+        : "Laissez-nous un message, nous vous répondons sous 48 h ouvrées.",
+      horaires: "Du lundi au vendredi, 9h – 18h",
+    },
+    credits: { couverture: "", couvertureLien: "" },
+    chiffres: [
+      { valeur: "48 h", label: "pour vous répondre" },
+      { valeur: "Visio", label: "ou à l'étude" },
+      { valeur: String(domsAffiches.length), label: "domaines d'intervention" },
     ],
   };
 }

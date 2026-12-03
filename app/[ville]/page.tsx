@@ -4,11 +4,11 @@ import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { siteEnLigne } from "@/lib/abonnement";
 import { synchroniserGoogle } from "@/lib/google";
-import { professionFromHost } from "@/lib/professions-config";
+import { SITE_URL_METIER, metierSiteFromHost } from "@/lib/professions-config";
 import { chargerSitePublic } from "@/lib/site/serveur";
 import { SiteRenderer } from "@/components/mon-site/SiteRenderer";
 
-/* Site internet créé avec Clotere : avocat.clotere.fr/<slug> (ou comptable.clotere.fr/<slug>).
+/* Site internet créé avec Clotere : avocat.clotere.fr/<slug>, comptable.clotere.fr/<slug> ou site.clotere.fr/<slug> (notaires).
    Le segment s'appelle [ville] pour partager le niveau avec la page de rdv /[ville]/[slug] (Next impose un seul nom). */
 
 type Params = { params: Promise<{ ville: string }> };
@@ -16,7 +16,7 @@ type Params = { params: Promise<{ ville: string }> };
 /** Ancienneté (ms) de la dernière synchronisation Google. */
 const depuis = (iso: string | null | undefined) => (iso ? Date.now() - new Date(iso).getTime() : Infinity);
 
-const SITES = { avocat: "https://avocat.clotere.fr", comptable: "https://comptable.clotere.fr" } as const;
+const SITES = SITE_URL_METIER;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ville: slug } = await params;
@@ -41,9 +41,9 @@ export default async function SitePage({ params }: Params) {
   const s = await chargerSitePublic(slug);
   if (!s) notFound();
 
-  // Un site avocat n'est servi que sur avocat.clotere.fr (et inversement), en production.
+  // Un site n'est servi que sur le sous-domaine de son métier (avocat., comptable., site. pour les notaires), en production.
   const host = (await headers()).get("host") ?? "";
-  if (host.endsWith("clotere.fr") && professionFromHost(host) !== s.rendu.profession) redirect(`${SITES[s.rendu.profession]}/${s.site.slug}`);
+  if (host.endsWith("clotere.fr") && metierSiteFromHost(host) !== s.rendu.profession) redirect(`${SITES[s.rendu.profession]}/${s.site.slug}`);
 
   if (!siteEnLigne(s.cab)) {
     return (

@@ -48,6 +48,12 @@ export async function proxy(request: NextRequest) {
       // /rdv/…, /api/…, mentions légales : servis tels quels sur le domaine du cabinet.
     }
   }
+  // ── site.clotere.fr : uniquement les sites des notaires (site.clotere.fr/<slug>) ──
+  // La racine renvoie vers la présentation de l'offre sur la vitrine notaire.
+  if (host.startsWith("site.") && path === "/") {
+    return NextResponse.redirect("https://notaire.clotere.fr/solutions/creation-site-internet-notaire", 302);
+  }
+
   const avocat = host.startsWith("avocat.");
   const comptable = host.startsWith("comptable.") || host.includes("comptelio");
   const prod = host.endsWith("clotere.fr");

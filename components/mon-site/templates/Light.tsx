@@ -36,7 +36,7 @@ export function TemplateLight({ d }: { d: SiteRendu }) {
         {a(d, "contact") && <span className="hidden @3xl:block"><Bouton d={d} contour>{cta}</Bouton></span>}
       </header>
 
-      <section className={`flex flex-col gap-12 bg-[var(--s-fond2)] py-16 @3xl:flex-row @3xl:items-center @3xl:gap-20 @3xl:py-24 ${px}`}>
+      <section data-zone="hero" className={`flex flex-col gap-12 bg-[var(--s-fond2)] py-16 @3xl:flex-row @3xl:items-center @3xl:gap-20 @3xl:py-24 ${px}`}>
         <div className="flex-1">
           <h1 className="text-[13px] font-medium uppercase tracking-[0.12em]" style={{ color: "var(--s-accent)" }}>{c.hero.surtitre}</h1>
           <p className="mt-5 text-4xl font-medium leading-[1.1] tracking-tight @3xl:text-[56px]">{c.hero.titre}</p>
@@ -64,7 +64,7 @@ export function TemplateLight({ d }: { d: SiteRendu }) {
 
       {a(d, "domaines") && (
         <section id="domaines" className={`pb-20 @3xl:pb-28 ${a(d, "apropos") ? "" : "pt-20 @3xl:pt-28"} ${px}`}>
-          <Surtitre>{d.profession === "avocat" ? "Expertises" : "Missions"}</Surtitre>
+          <Surtitre>{d.profession === "comptable" ? "Missions" : "Expertises"}</Surtitre>
           <H2>{c.domaines.titre}</H2>
           <p className="mt-4 max-w-2xl text-[17px] text-[#5A605C]">{c.domaines.intro}</p>
           <div className="mt-12 grid gap-6 @3xl:grid-cols-2 @5xl:grid-cols-4">
@@ -80,7 +80,7 @@ export function TemplateLight({ d }: { d: SiteRendu }) {
       )}
 
       {a(d, "approche") && (
-        <section className={`pb-20 @3xl:pb-28 ${px}`}>
+        <section data-zone="approche" className={`pb-20 @3xl:pb-28 ${px}`}>
           <div className="flex flex-col gap-10 rounded-3xl bg-[var(--s-fond2)] p-8 @3xl:flex-row @3xl:p-14">
             <div className="flex-1">
               <Surtitre>{c.approche.titre}</Surtitre>

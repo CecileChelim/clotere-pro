@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PROFESSIONS, motifsDepuisDomaines, type Profession } from "@/lib/professions-config";
+import { METIERS_SITE, PROFESSIONS, motifsDepuisDomaines, type MetierSite, type Profession } from "@/lib/professions-config";
 import { contenuParDefaut, fusionContenu } from "@/lib/site/contenu";
 import { slugSite, SLUGS_RESERVES } from "@/lib/site/slug";
 import { slugProLibre } from "@/lib/slug";
@@ -18,9 +18,10 @@ const CABINET_COLS = "id, nom, adresse, code_postal, ville, telephone, barreau, 
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type SiteRow = {
-  id: string; cabinet_id: string; professional_id: string | null; profession: Profession; slug: string; template: TemplateId; palette: string;
+  id: string; cabinet_id: string; professional_id: string | null; profession: MetierSite; slug: string; template: TemplateId; palette: string;
   sections: SectionId[]; contenu: Partial<Contenu> | null; taille: Taille | null; complement_adresse: string | null; photo_couverture: string | null; photo_portrait: string | null; email_contact?: string | null;
   domaine?: string | null; domaine_statut?: string | null;
+  lien_rdv_externe?: string | null;
 };
 
 export function formuleDe(cab: { offre_rdv?: boolean | null } | null | undefined): Formule {
@@ -29,7 +30,7 @@ export function formuleDe(cab: { offre_rdv?: boolean | null } | null | undefined
 
 /** Assemble les données d'affichage d'un site à partir des lignes Supabase. */
 export function siteRendu(site: SiteRow, cab: any, pro: any, motifs: { id: string; libelle: string }[]): SiteRendu {
-  const profession: Profession = site.profession === "comptable" ? "comptable" : "avocat";
+  const profession: MetierSite = site.profession === "comptable" || site.profession === "notaire" ? site.profession : "avocat";
   const formule = formuleDe(cab);
   const base = contenuParDefaut({
     profession, prenom: pro?.prenom ?? "", nom: pro?.nom ?? "", cabinet: cab?.nom ?? "", ville: cab?.ville ?? "",
@@ -42,9 +43,9 @@ export function siteRendu(site: SiteRow, cab: any, pro: any, motifs: { id: strin
     contenu: fusionContenu(base, site.contenu), formule, slug: site.slug, siteId: site.id,
     cabinet: { nom: cab?.nom ?? "", adresse: cab?.adresse ?? "", complement: site.complement_adresse, codePostal: cab?.code_postal ?? "", ville: cab?.ville ?? "", telephone: cab?.telephone ?? pro?.telephone ?? null, email: site.email_contact ?? null, barreau: cab?.barreau ?? null, siret: cab?.siret ?? null },
     honoraires: { modes: labels(HONORAIRES_MODES, pro?.honoraires_modes), paiement: labels(PAIEMENT_MOYENS, pro?.paiement_moyens), services: labels(SERVICES, pro?.services) },
-    pro: { prenom: pro?.prenom ?? "", nom: pro?.nom ?? "", titre: PROFESSIONS[profession].titre, photo: site.photo_portrait ?? pro?.photo_url ?? null },
+    pro: { prenom: pro?.prenom ?? "", nom: pro?.nom ?? "", titre: METIERS_SITE[profession].titre, photo: site.photo_portrait ?? pro?.photo_url ?? null },
     couverture: site.photo_couverture,
-    lienRdv: formule === "rdv" && pro?.slug ? `/rdv/${pro.slug}` : null,
+    lienRdv: site.lien_rdv_externe || (formule === "rdv" && pro?.slug ? `/rdv/${pro.slug}` : null),
     motifs,
     avis: {
       note: cab?.google_rating ? Number(cab.google_rating) : null, nb: cab?.google_reviews_count ?? null,
@@ -82,9 +83,9 @@ export async function chargerSiteCabinet(cabinetId: string) {
 }
 
 /** Slug libre : prenom-nom-ville, puis -2, -3… si déjà pris. */
-export async function slugDisponible(prenom: string, nom: string, ville: string, codePostal: string, domainePrincipal?: string | null) {
+export async function slugDisponible(prenom: string, nom: string, ville: string, codePostal: string, domainePrincipal?: string | null, metier?: MetierSite) {
   const db = createAdminClient();
-  const base = slugSite(prenom, nom, ville, codePostal, domainePrincipal);
+  const base = slugSite(prenom, nom, ville, codePostal, domainePrincipal, metier);
   for (let i = 1; i < 50; i++) {
     const s = i === 1 ? base : `${base}-${i}`;
     if (SLUGS_RESERVES.has(s)) continue;

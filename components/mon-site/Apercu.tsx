@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_URL_METIER } from "@/lib/professions-config";
 import { useEffect, useRef, useState } from "react";
 import type { SiteRendu } from "@/lib/site/types";
 import { SiteRenderer } from "@/components/mon-site/SiteRenderer";
@@ -25,7 +26,7 @@ export function Apercu({ d, className = "" }: { d: SiteRendu; className?: string
     <div className={`flex min-h-0 flex-col ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="truncate text-xs text-gray-500">
-          <span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500" />Aperçu en direct{d.slug ? <> · <span className="font-medium text-gray-700">{d.profession === "comptable" ? "comptable" : "avocat"}.clotere.fr/{d.slug}</span></> : null}
+          <span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500" />Aperçu en direct{d.slug ? <> · <span className="font-medium text-gray-700">{SITE_URL_METIER[d.profession].replace("https://", "")}/{d.slug}</span></> : null}
         </p>
         <div className="flex shrink-0 rounded-full bg-white p-1 text-xs ring-1 ring-black/10">
           {(["ordi", "mobile"] as const).map((e) => (

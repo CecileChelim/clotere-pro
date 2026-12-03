@@ -42,7 +42,7 @@ export function TemplatePerformance({ d }: { d: SiteRendu }) {
         </div>
       </header>
 
-      <section className={`flex flex-col gap-12 py-16 @5xl:flex-row @5xl:items-center @5xl:gap-16 @5xl:py-20 ${px}`} style={{ background: "var(--s-sombre)", color: "var(--s-sur-sombre)" }}>
+      <section data-zone="hero" className={`flex flex-col gap-12 py-16 @5xl:flex-row @5xl:items-center @5xl:gap-16 @5xl:py-20 ${px}`} style={{ background: "var(--s-sombre)", color: "var(--s-sur-sombre)" }}>
         <div className="flex-1">
           {(note || d.apercu) && (
             <span className="inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[13px]" style={{ background: "color-mix(in srgb, var(--s-sur-sombre) 10%, var(--s-sombre))" }}>
@@ -62,7 +62,7 @@ export function TemplatePerformance({ d }: { d: SiteRendu }) {
         {a(d, "contact") && <div id="contact-hero" className="w-full @5xl:w-[460px]"><BlocContact d={d} variante="clair" /></div>}
       </section>
 
-      <div className={`flex flex-wrap justify-center gap-x-14 gap-y-4 border-b border-[#EAECF0] py-8 text-[15px] text-[#475467] ${px}`}>
+      <div data-zone="hero" className={`flex flex-wrap justify-center gap-x-14 gap-y-4 border-b border-[#EAECF0] py-8 text-[15px] text-[#475467] ${px}`}>
         {[...(note ? [{ valeur: `${note.toFixed(1).replace(".", ",")}/5`, label: "sur Google" }] : []), ...c.chiffres].slice(0, 4).map((x, i) => (
           <span key={i}><strong className="mr-2 text-[22px] text-[#101828]">{x.valeur}</strong>{x.label}</span>
         ))}
@@ -70,7 +70,7 @@ export function TemplatePerformance({ d }: { d: SiteRendu }) {
 
       {a(d, "domaines") && (
         <section id="domaines" className={`py-20 text-center @3xl:py-24 ${px}`}>
-          <Kicker>{d.profession === "avocat" ? "Domaines d'intervention" : "Missions"}</Kicker>
+          <Kicker>{d.profession === "comptable" ? "Missions" : "Domaines d'intervention"}</Kicker>
           <H2>{c.domaines.titre}</H2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-[#475467]">{c.domaines.intro}</p>
           <div className="mt-12 grid gap-5 text-left @3xl:grid-cols-2">
@@ -120,7 +120,7 @@ export function TemplatePerformance({ d }: { d: SiteRendu }) {
       )}
 
       {a(d, "approche") && (
-        <section className={`pb-20 @3xl:pb-24 ${px}`}>
+        <section data-zone="approche" className={`pb-20 @3xl:pb-24 ${px}`}>
           <div className="rounded-2xl border border-[#EAECF0] p-8 text-center @3xl:p-12">
             <Kicker>{c.approche.titre}</Kicker>
             <p className="mx-auto mt-4 max-w-3xl text-xl font-medium leading-relaxed @3xl:text-2xl">{c.approche.texte}</p>

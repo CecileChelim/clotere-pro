@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import { professionFromHost } from "@/lib/professions-config";
+import { SITE_URL_METIER, estHoteSitesNotaires, professionFromHost } from "@/lib/professions-config";
 import { blogPath, getAllPosts } from "@/lib/blog";
 import { CONFIGS, LANDINGS_MAJ } from "@/lib/landing-config";
 import { createClient } from "@supabase/supabase-js";
 
 // sitemap.xml propre à chaque sous-domaine (avocat.clotere.fr / comptable.clotere.fr).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const profession = professionFromHost((await headers()).get("host"));
+  const host = (await headers()).get("host");
+  // site.clotere.fr : uniquement les sites des notaires (pas de landing ni de blog).
+  if (estHoteSitesNotaires(host)) return sitemapSitesNotaires();
+  const profession = professionFromHost(host);
   const { siteUrl, pages } = CONFIGS[profession];
 
   const landings: MetadataRoute.Sitemap = [
@@ -32,4 +35,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${siteUrl}/${x.slug}`, lastModified: x.updated_at, changeFrequency: "monthly", priority: 0.5,
   }));
   return [...landings, ...articles, ...sitesClients];
+}
+
+/** sitemap.xml de site.clotere.fr : sites notaires dont l'abonnement est actif. */
+async function sitemapSitesNotaires(): Promise<MetadataRoute.Sitemap> {
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  const { data } = await db.from("sites").select("slug, updated_at, cabinets!inner(subscription_status, offre_site)")
+    .eq("profession", "notaire").eq("cabinets.offre_site", true).eq("cabinets.subscription_status", "actif");
+  return ((data ?? []) as { slug: string; updated_at: string }[]).map((x) => ({
+    url: `${SITE_URL_METIER.notaire}/${x.slug}`, lastModified: x.updated_at, changeFrequency: "monthly" as const, priority: 0.5,
+  }));
 }

@@ -1,3 +1,4 @@
+import { OFFRE_SITE_URL } from "@/lib/professions-config";
 import type { SectionId, SiteRendu } from "@/lib/site/types";
 import { FormulaireContact } from "@/components/mon-site/FormulaireContact";
 import { BoutonRdv } from "@/components/mon-site/BoutonRdv";
@@ -7,8 +8,8 @@ import { BoutonRdv } from "@/components/mon-site/BoutonRdv";
 export const a = (d: SiteRendu, id: SectionId) => d.sections.includes(id);
 
 export const NAV: { id: SectionId; label: (d: SiteRendu) => string }[] = [
-  { id: "apropos", label: (d) => (d.profession === "avocat" ? "Le cabinet" : "Le cabinet") },
-  { id: "domaines", label: (d) => (d.profession === "avocat" ? "Domaines" : "Missions") },
+  { id: "apropos", label: (d) => (d.profession === "notaire" ? "L'étude" : "Le cabinet") },
+  { id: "domaines", label: (d) => (d.profession === "comptable" ? "Missions" : "Domaines") },
   { id: "methode", label: () => "Méthode" },
   { id: "honoraires", label: () => "Honoraires" },
   { id: "avis", label: () => "Avis" },
@@ -36,7 +37,7 @@ export function ListesHonoraires({ d, carte, titre, item }: { d: SiteRendu; cart
   const blocs = [
     { t: "Mode de facturation", l: h.modes },
     { t: "Moyens de paiement", l: h.paiement },
-    { t: d.profession === "avocat" ? "Bon à savoir" : "Services", l: h.services },
+    { t: d.profession === "comptable" ? "Services" : "Bon à savoir", l: h.services },
   ].filter((b) => b.l.length);
   if (!blocs.length) return null;
   return (
@@ -164,6 +165,6 @@ export function MentionsLegales({ d, className }: { d: SiteRendu; className?: st
 }
 
 export const Credit = ({ d }: { d: SiteRendu }) => (
-  <a href={d.profession === "comptable" ? "https://comptable.clotere.fr/produit/creation-site-internet-expert-comptable" : "https://avocat.clotere.fr/produit/creation-site-internet-avocat"}
+  <a href={OFFRE_SITE_URL[d.profession]}
     className="hover:underline" target="_blank" rel="noopener">Site créé avec Clotere</a>
 );

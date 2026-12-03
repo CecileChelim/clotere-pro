@@ -80,6 +80,8 @@ export function EditeurSite({ initial, userId, messages, publication, nbNonLus =
               <Photo l="Image de couverture" v={e.couverture} userId={userId} on={(v) => maj({ couverture: v, contenu: { ...e.contenu, credits: { couverture: "", couvertureLien: "" } } })} />
               <ChoixUnsplash suggestions={initial.profession === "avocat"
                   ? ["bureau d'avocat", "bibliothèque juridique", "salle de réunion", initial.cabinet.ville || "ville", "bureau lumineux"]
+                  : initial.profession === "notaire"
+                  ? ["étude notariale", "signature de contrat", "remise de clés maison", initial.cabinet.ville || "ville", "bureau lumineux"]
                   : ["bureau moderne", "réunion de travail", "espace de travail", initial.cabinet.ville || "ville", "bureau lumineux"]}
                 onChoix={(url, auteur, lien) => maj({ couverture: url, contenu: { ...e.contenu, credits: { couverture: auteur, couvertureLien: lien } } })} />
               {e.template !== "light" && (

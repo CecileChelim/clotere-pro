@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cabinetConnecte } from "@/lib/visibilite-serveur";
 import { chargerSiteCabinet } from "@/lib/site/serveur";
 import { etatAbonnement } from "@/lib/abonnement";
 import { libelleFormule, lignesTarif, PRIX, totalMensuel } from "@/lib/tarifs";
 import { EnTetePage } from "@/components/dashboard/EnTetePage";
-import { EditeurSite, type OngletSite } from "@/components/mon-site/EditeurSite";
+import { type OngletSite } from "@/components/mon-site/EditeurSite";
 import { MessagesSite, type MessageSite } from "@/components/mon-site/Messages";
 import { BoutonActiverRdv, SitePresentation } from "@/components/mon-site/Upsells";
 import { DomainePerso } from "@/components/mon-site/DomainePerso";
@@ -33,7 +32,6 @@ export default async function MonSitePage({ searchParams }: { searchParams: Prom
   const s = ctx.cab.offre_site ? await chargerSiteCabinet(ctx.cab.id) : null;
   if (!s) return <SitePresentation profession={profession} clientRdv={ctx.cab.offre_rdv !== false} />;
 
-  const { data: { user } } = await (await createClient()).auth.getUser();
   const db = createAdminClient();
   const [{ data: messages }, { count: nbPros }] = await Promise.all([
     db.from("site_messages").select("id, prenom, nom, email, telephone, objet, message, lu, created_at").eq("cabinet_id", ctx.cab.id).order("created_at", { ascending: false }).limit(200),
@@ -89,10 +87,24 @@ export default async function MonSitePage({ searchParams }: { searchParams: Prom
         </div>
       )}
       <EnTetePage section="Mon site" titre={s.rendu.cabinet.nom}
-        cta={<a href={`/${s.site.slug}`} target="_blank" rel="noopener" className="btn-solid">Voir mon site ↗</a>} />
-      <EditeurSite initial={s.rendu} userId={user?.id ?? ctx.pro.id} nbNonLus={nonLus} ongletInitial={onglet}
-        messages={<MessagesSite messages={(messages ?? []) as MessageSite[]} />}
-        publication={publication} />
+        cta={<a href={`/${s.site.slug}`} target="_blank" rel="noopener" className="btn-outline">Voir mon site ↗</a>} />
+      {/* L'éditeur s'ouvre en plein écran dans un nouvel onglet (même parcours pour avocats, comptables et notaires). */}
+      <div className="mt-6 flex flex-wrap items-center gap-6 rounded-2xl bg-white p-6 ring-1 ring-black/5">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold text-gray-950">Modifier mon site</p>
+          <p className="mt-1 text-sm text-gray-500">Textes, photos, style et sections : l&apos;éditeur s&apos;ouvre dans un nouvel onglet, vos modifications sont enregistrées automatiquement.</p>
+        </div>
+        <a href="/editeur" target="_blank" rel="noopener" className="btn-solid">Modifier mon site ↗</a>
+      </div>
+      <div className="mt-6 flex gap-1 border-b border-gray-100">
+        {([["publication", "Publication & offre"], ["messages", "Messages"]] as const).map(([id, l]) => (
+          <Link key={id} href={`/dashboard/site?onglet=${id}`}
+            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium ${(onglet === "messages" ? "messages" : "publication") === id ? "border-gray-950 text-gray-950" : "border-transparent text-gray-500 hover:text-gray-950"}`}>
+            {l}{id === "messages" && nonLus > 0 && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">{nonLus}</span>}
+          </Link>
+        ))}
+      </div>
+      <div className="mt-6">{onglet === "messages" ? <MessagesSite messages={(messages ?? []) as MessageSite[]} /> : publication}</div>
     </div>
   );
 }

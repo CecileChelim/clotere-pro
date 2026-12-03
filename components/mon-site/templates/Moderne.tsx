@@ -30,7 +30,7 @@ export function TemplateModerne({ d }: { d: SiteRendu }) {
         {a(d, "contact") && <span className="hidden @3xl:block"><Cta d={d} className="block px-6 py-3.5 text-sm font-bold" style={{ background: "var(--s-sombre)", color: "var(--s-sur-sombre)" }}>{d.formule === "rdv" ? "Prendre rendez-vous" : "Nous contacter"}</Cta></span>}
       </header>
 
-      <section className={`pt-12 @3xl:pt-16 ${px}`}>
+      <section data-zone="hero" className={`pt-12 @3xl:pt-16 ${px}`}>
         <h1 className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold ring-1 ring-current">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />{c.hero.surtitre}
         </h1>
@@ -70,7 +70,7 @@ export function TemplateModerne({ d }: { d: SiteRendu }) {
 
       {a(d, "domaines") && (
         <section id="domaines" className={`pb-24 @3xl:pb-32 ${a(d, "apropos") ? "" : "pt-24"} ${px}`}>
-          <Label>{d.profession === "avocat" ? "Expertises" : "Missions"}</Label>
+          <Label>{d.profession === "comptable" ? "Missions" : "Expertises"}</Label>
           <H2>{c.domaines.titre}</H2>
           <div className="mt-14 border-t border-current">
             {c.domaines.items.map((x, i) => (
@@ -85,7 +85,7 @@ export function TemplateModerne({ d }: { d: SiteRendu }) {
       )}
 
       {a(d, "approche") && (
-        <section className={`pb-24 @3xl:pb-32 ${px}`}>
+        <section data-zone="approche" className={`pb-24 @3xl:pb-32 ${px}`}>
           <div className="grid gap-10 @3xl:grid-cols-[1fr_1.4fr]">
             <div><Label>{c.approche.titre}</Label>
               <ul className="mt-6 space-y-3">{c.approche.points.map((p, i) => <li key={i} className="flex items-center gap-3 font-semibold"><span className="h-3 w-3" style={{ background: "var(--s-accent)" }} />{p}</li>)}</ul>
