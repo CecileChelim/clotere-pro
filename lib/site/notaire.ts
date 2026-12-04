@@ -1,4 +1,5 @@
 import "server-only";
+import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { slugProLibre } from "@/lib/slug";
 import { METIERS_SITE } from "@/lib/professions-config";
@@ -136,4 +137,12 @@ export async function preparerAccesNotaire(n: NotaireEntrant) {
   }
 
   return { tokenHash: lien.properties.hashed_token };
+}
+
+/** Appel du serveur notaire : en-tête Authorization: Bearer <SITE_NOTAIRE_SECRET>. */
+export function secretValide(req: Request) {
+  const attendu = process.env.SITE_NOTAIRE_SECRET ?? "";
+  const recu = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (attendu.length < 32 || recu.length !== attendu.length) return false;
+  return timingSafeEqual(Buffer.from(recu), Buffer.from(attendu));
 }

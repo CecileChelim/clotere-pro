@@ -45,6 +45,11 @@ export async function proxy(request: NextRequest) {
         url.pathname = `/${slug}`;
         return NextResponse.rewrite(url);
       }
+      if (path === "/blog" || path.startsWith("/blog/")) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${slug}${path}`;
+        return NextResponse.rewrite(url);
+      }
       // /rdv/…, /api/…, mentions légales : servis tels quels sur le domaine du cabinet.
     }
   }

@@ -35,11 +35,12 @@ export default async function VisibilitePage({ searchParams }: { searchParams: P
   const onglet = ONGLETS.some(([id]) => id === o) ? o! : "articles";
   const db = createAdminClient();
   const [{ data: arts }, { data: stats }, { data: raps }] = await Promise.all([
-    db.from("articles").select("*").eq("cabinet_id", ctx.cab.id).order("mois", { ascending: false }).order("pousse_le", { ascending: true }),
+    db.from("articles").select("*").eq("cabinet_id", ctx.cab.id).neq("statut", "brouillon").order("mois", { ascending: false }).order("pousse_le", { ascending: true }),
     db.from("visibilite_stats").select("mois, clics, impressions, position").eq("cabinet_id", ctx.cab.id).order("mois", { ascending: false }).limit(12),
     db.from("rapports").select("id, titre, periode, created_at").eq("cabinet_id", ctx.cab.id).order("created_at", { ascending: false }),
   ]);
-  const articles = (arts ?? []) as Article[];
+  // « erreur » = validé mais publication à reprendre par Clotere : affiché comme validé au cabinet.
+  const articles = ((arts ?? []) as (Omit<Article, "statut"> & { statut: string })[]).map((a) => ({ ...a, statut: a.statut === "erreur" ? "valide" : a.statut })) as Article[];
   const aRelire = articles.filter((a) => a.statut === "a_relire").length;
 
   return (

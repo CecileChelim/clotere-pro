@@ -7,7 +7,7 @@ import type { MetierSite } from "@/lib/professions-config";
 /** Chemins déjà pris par les pages de clotere-pro : un site ne peut pas les utiliser. */
 export const SLUGS_RESERVES = new Set([
   "avocat", "comptable", "blog", "login", "signup", "inscription", "onboarding", "dashboard", "api", "auth", "gestion", "suivi",
-  "produit", "solution", "rdv", "editeur", "site", "reset-password", "creer-mon-site", "sitemap.xml", "robots.txt", "mentions-legales", "cgv", "cgu",
+  "produit", "solution", "rdv", "editeur", "site", "relecture", "reset-password", "creer-mon-site", "sitemap.xml", "robots.txt", "mentions-legales", "cgv", "cgu",
 ]);
 
 export function lieuSlug(ville: string, codePostal: string) {

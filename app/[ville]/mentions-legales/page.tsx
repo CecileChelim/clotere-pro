@@ -64,6 +64,12 @@ export default async function MentionsLegalesPage({ params }: Params) {
                 <p>Règles professionnelles applicables : loi n° 71-1130 du 31 décembre 1971, décret n° 91-1197 du 27 novembre 1991, décret n° 2005-790 du 12 juillet 2005 relatif aux règles de déontologie de la profession d&apos;avocat, et Règlement intérieur national (RIN) de la profession d&apos;avocat, consultable sur le site du Conseil national des barreaux.</p>
                 <p>Les informations publiées sur ce site sont générales : elles ne constituent pas une consultation juridique et ne remplacent pas un rendez-vous avec un avocat.</p>
               </>
+            ) : d.profession === "notaire" ? (
+              <>
+                <p>Titre professionnel : notaire, officier public et ministériel (France).</p>
+                <p>Règles professionnelles applicables : ordonnance n° 45-2590 du 2 novembre 1945 relative au statut du notariat et règlement national des notaires, consultables sur <a href="https://www.notaires.fr" className="underline">notaires.fr</a>.</p>
+                <p>Les informations publiées sur ce site sont générales : elles ne constituent pas un conseil juridique et ne remplacent pas un rendez-vous avec un notaire.</p>
+              </>
             ) : (
               <>
                 <p>Titre professionnel : expert-comptable, membre de l&apos;Ordre des experts-comptables (France).</p>

@@ -1,6 +1,6 @@
 import type { SiteRendu } from "@/lib/site/types";
 import { FONT_INTER } from "@/components/mon-site/fonts";
-import { a, avecHonoraires, ListesHonoraires, Cta, actualitesAffichees, adresseLigne, avecActualites, avecAvis, avisAffiches, BlocContact, Credit, Etoiles, Faq, liensNav, MentionsLegales, nomAffiche, Visuel } from "@/components/mon-site/parts";
+import { LienArticle, LienBlog, a, avecHonoraires, ListesHonoraires, Cta, actualitesAffichees, adresseLigne, avecActualites, avecAvis, avisAffiches, BlocContact, Credit, Etoiles, Faq, liensNav, MentionsLegales, nomAffiche, Visuel } from "@/components/mon-site/parts";
 
 /* Template 1 — Light : clair, sobre, rassurant. Fond crème (fond2), accent en boutons et blocs. */
 
@@ -31,7 +31,7 @@ export function TemplateLight({ d }: { d: SiteRendu }) {
           <p className="text-xs text-[#7A7F7B]">{nomAffiche(d)} · {d.cabinet.ville}</p>
         </div>
         <nav className="hidden gap-8 text-sm text-[#4A504C] @5xl:flex">
-          {liensNav(d).map((n) => <a key={n.id} href={`#${n.id}`} className="hover:text-black">{n.label(d)}</a>)}
+          {liensNav(d).map((n) => <a key={n.id} href={n.href} className="hover:text-black">{n.label(d)}</a>)}
         </nav>
         {a(d, "contact") && <span className="hidden @3xl:block"><Bouton d={d} contour>{cta}</Bouton></span>}
       </header>
@@ -158,11 +158,12 @@ export function TemplateLight({ d }: { d: SiteRendu }) {
                   {x.date && <p className="text-xs text-[#7A7F7B]">{x.date}</p>}
                   <h3 className="mt-2 text-lg font-medium">{x.titre}</h3>
                   <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#5A605C] group-open:line-clamp-none">{x.texte}</p>
-                  <span className="mt-4 inline-block text-sm font-medium group-open:hidden" style={{ color: "var(--s-accent)" }}>Lire la suite</span>
+                  {x.url ? <LienArticle url={x.url} /> : <span className="mt-4 inline-block text-sm font-medium group-open:hidden" style={{ color: "var(--s-accent)" }}>Lire la suite</span>}
                 </summary>
               </details>
             ))}
           </div>
+          <LienBlog d={d} />
         </section>
       )}
 

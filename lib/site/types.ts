@@ -61,6 +61,12 @@ export type SiteRendu = {
   pro: { prenom: string; nom: string; titre: string; photo: string | null };
   couverture: string | null;
   lienRdv: string | null;               // page de prise de rdv (/rdv/<slug du pro>)
+  /** Articles publiés (accompagnement SEO) : les 3 derniers, avec leur page. */
+  articles?: { titre: string; date: string; texte: string; url: string }[];
+  /** Page listant tous les articles (/<slug>/blog), si le site en a. */
+  lienBlog?: string | null;
+  /** Accompagnement SEO actif : entrée « Blog » dans le menu et section blog sur l'accueil. */
+  blogActif?: boolean;
   motifs: { id: string; libelle: string }[];
   avis: { note: number | null; nb: number | null; url: string | null; liste: { auteur: string; note: number; texte: string; quand?: string }[] };
 };

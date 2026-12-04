@@ -14,10 +14,13 @@ export const NAV: { id: SectionId; label: (d: SiteRendu) => string }[] = [
   { id: "honoraires", label: () => "Honoraires" },
   { id: "avis", label: () => "Avis" },
   { id: "faq", label: () => "FAQ" },
-  { id: "actualites", label: () => "Actualités" },
+  { id: "actualites", label: (d) => (d.blogActif ? "Blog" : "Actualités") },
   { id: "contact", label: (d) => (d.formule === "rdv" ? "Rendez-vous" : "Contact") },
 ];
-export const liensNav = (d: SiteRendu) => NAV.filter((n) => a(d, n.id) && (n.id !== "actualites" || avecActualites(d)) && (n.id !== "avis" || avecAvis(d)) && (n.id !== "honoraires" || avecHonoraires(d)));
+export const liensNav = (d: SiteRendu) =>
+  NAV.filter((n) => (n.id === "actualites" ? d.blogActif || avecActualites(d) : a(d, n.id)) && (n.id !== "avis" || avecAvis(d)) && (n.id !== "honoraires" || avecHonoraires(d)))
+    // Avec l'accompagnement SEO, « Blog » mène à la page qui liste tous les articles.
+    .map((n) => ({ ...n, href: n.id === "actualites" && d.blogActif && d.lienBlog ? d.lienBlog : `#${n.id}` }));
 
 /* ---------- Honoraires (repris de Profil → Honoraires) ---------- */
 const HONORAIRES_EXEMPLE = { modes: ["Forfait", "Taux horaire", "Selon convention d'honoraires"], paiement: ["Carte bancaire", "Virement", "Chèque"], services: ["Premier rendez-vous offert si ouverture de dossier", "Paiement en plusieurs fois"] };
@@ -69,13 +72,21 @@ export const AVIS_EXEMPLE = [
 ];
 export const avisAffiches = (d: SiteRendu) => (d.avis.liste.length ? d.avis.liste.slice(0, 3) : d.apercu ? AVIS_EXEMPLE : []);
 export const avecAvis = (d: SiteRendu) => a(d, "avis") && (avisAffiches(d).length > 0 || !!d.avis.note || !!d.avis.url);
-export const avecActualites = (d: SiteRendu) => a(d, "actualites") && d.formule === "rdv" && (d.contenu.actualites.items.length > 0 || !!d.apercu);
-export const actualitesAffichees = (d: SiteRendu) =>
-  d.contenu.actualites.items.length ? d.contenu.actualites.items.slice(0, 3)
+// Articles de l'accompagnement SEO : affichés dès qu'il y en a (sinon actualités saisies dans l'éditeur).
+export const avecActualites = (d: SiteRendu) => !!d.articles?.length || (a(d, "actualites") && d.formule === "rdv" && (d.contenu.actualites.items.length > 0 || !!d.apercu));
+export const actualitesAffichees = (d: SiteRendu): { titre: string; date: string; texte: string; url?: string }[] =>
+  d.articles?.length ? d.articles.slice(0, 3)
+  : d.contenu.actualites.items.length ? d.contenu.actualites.items.slice(0, 3)
     : [
         { titre: "Titre de votre premier article", date: "", texte: "Partagez une actualité du cabinet ou un éclairage sur une question fréquente de vos clients." },
         { titre: "Titre de votre deuxième article", date: "", texte: "Vos articles s'ajoutent depuis votre espace, rubrique Mon site." },
       ];
+
+/** Lien « Lire l'article » (article SEO) et « Tous les articles ». */
+export const LienArticle = ({ url }: { url?: string }) =>
+  url ? <a href={url} className="mt-4 inline-block text-sm font-semibold underline underline-offset-2" style={{ color: "var(--s-accent)" }}>Lire l&apos;article →</a> : null;
+export const LienBlog = ({ d }: { d: SiteRendu }) =>
+  d.lienBlog ? <p className="mt-8"><a href={d.lienBlog} className="text-sm font-semibold underline underline-offset-2" style={{ color: "var(--s-accent)" }}>Tous les articles →</a></p> : null;
 
 export function Etoiles({ note = 5, taille = 16, couleur = "#F5B301" }: { note?: number; taille?: number; couleur?: string }) {
   return (

@@ -1,18 +1,10 @@
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { SITE_URL_METIER } from "@/lib/professions-config";
-import { ConflitCompte, notaireValide, preparerAccesNotaire } from "@/lib/site/notaire";
+import { ConflitCompte, notaireValide, preparerAccesNotaire, secretValide } from "@/lib/site/notaire";
 
 /* Appelé par le serveur de l'espace notaire (cloterenotaire), jamais par un navigateur.
    Authentification : en-tête Authorization: Bearer <SITE_NOTAIRE_SECRET> (même valeur des deux côtés).
    Réponse : { ok, url } — l'URL connecte le notaire et ouvre l'éditeur de son site. */
-
-function secretValide(req: Request) {
-  const attendu = process.env.SITE_NOTAIRE_SECRET ?? "";
-  const recu = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (attendu.length < 32 || recu.length !== attendu.length) return false;
-  return timingSafeEqual(Buffer.from(recu), Buffer.from(attendu));
-}
 
 export async function POST(req: Request) {
   if (!secretValide(req)) return NextResponse.json({ ok: false }, { status: 401 });

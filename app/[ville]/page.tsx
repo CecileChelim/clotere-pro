@@ -7,6 +7,7 @@ import { synchroniserGoogle } from "@/lib/google";
 import { SITE_URL_METIER, metierSiteFromHost } from "@/lib/professions-config";
 import { chargerSitePublic } from "@/lib/site/serveur";
 import { SiteRenderer } from "@/components/mon-site/SiteRenderer";
+import { articlesDuSite, blogActifDuSite, dateFr, extrait, prefixeLiens } from "@/lib/seo/articles";
 
 /* Site internet créé avec Clotere : avocat.clotere.fr/<slug>, comptable.clotere.fr/<slug> ou site.clotere.fr/<slug> (notaires).
    Le segment s'appelle [ville] pour partager le niveau avec la page de rdv /[ville]/[slug] (Next impose un seul nom). */
@@ -64,5 +65,16 @@ export default async function SitePage({ params }: Params) {
     after(() => synchroniserGoogle(cab.id).then((r) => { if (!r.ok) console.warn("[google]", r.raison); }));
   }
 
-  return <SiteRenderer d={s.rendu} />;
+  // Articles de l'accompagnement SEO : les 3 derniers sur la page d'accueil, lien vers la liste.
+  // Client site + SEO : entrée « Blog » dans le menu (page liste) et section blog sur l'accueil dès le premier article.
+  const [articles, blogActif] = await Promise.all([articlesDuSite(s.site.id, 3), blogActifDuSite(s.site.id)]);
+  const prefixe = prefixeLiens(host, s.site.slug);
+  const d = articles.length || blogActif ? {
+    ...s.rendu,
+    articles: articles.map((x) => ({ titre: x.titre, date: dateFr(x.publie_le), texte: x.meta_description || extrait(x.contenu), url: `${prefixe}/blog/${x.slug}` })),
+    lienBlog: `${prefixe}/blog`,
+    blogActif: blogActif || articles.length > 0,
+  } : s.rendu;
+
+  return <SiteRenderer d={d} />;
 }

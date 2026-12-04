@@ -1,6 +1,6 @@
 import type { SiteRendu } from "@/lib/site/types";
 import { FONT_MANROPE } from "@/components/mon-site/fonts";
-import { a, avecHonoraires, ListesHonoraires, Cta, actualitesAffichees, adresseLigne, avecActualites, avecAvis, avisAffiches, BlocContact, Credit, Etoiles, Faq, liensNav, MentionsLegales, nomAffiche, Visuel } from "@/components/mon-site/parts";
+import { LienArticle, LienBlog, a, avecHonoraires, ListesHonoraires, Cta, actualitesAffichees, adresseLigne, avecActualites, avecAvis, avisAffiches, BlocContact, Credit, Etoiles, Faq, liensNav, MentionsLegales, nomAffiche, Visuel } from "@/components/mon-site/parts";
 
 /* Template 2 — Moderne : éditorial, titres XXL, angles droits. Sections foncées (sombre) et bloc final en accent. */
 
@@ -25,7 +25,7 @@ export function TemplateModerne({ d }: { d: SiteRendu }) {
       <header className={`flex items-center justify-between gap-6 py-6 ${px}`}>
         <p className="text-xl font-bold tracking-[-0.02em]">{marque} —</p>
         <nav className="hidden gap-8 text-sm font-semibold @5xl:flex">
-          {liensNav(d).map((n) => <a key={n.id} href={`#${n.id}`} className="hover:opacity-60">{n.label(d)}</a>)}
+          {liensNav(d).map((n) => <a key={n.id} href={n.href} className="hover:opacity-60">{n.label(d)}</a>)}
         </nav>
         {a(d, "contact") && <span className="hidden @3xl:block"><Cta d={d} className="block px-6 py-3.5 text-sm font-bold" style={{ background: "var(--s-sombre)", color: "var(--s-sur-sombre)" }}>{d.formule === "rdv" ? "Prendre rendez-vous" : "Nous contacter"}</Cta></span>}
       </header>
@@ -159,10 +159,12 @@ export function TemplateModerne({ d }: { d: SiteRendu }) {
                   {x.date && <p className="text-xs font-bold uppercase tracking-widest opacity-50">{x.date}</p>}
                   <h3 className="mt-3 text-xl font-bold tracking-[-0.01em]">{x.titre}</h3>
                   <p className="mt-3 line-clamp-3 text-sm leading-relaxed opacity-70 group-open:line-clamp-none">{x.texte}</p>
+                  <LienArticle url={x.url} />
                 </summary>
               </details>
             ))}
           </div>
+          <LienBlog d={d} />
         </section>
       )}
 

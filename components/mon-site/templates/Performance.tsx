@@ -1,6 +1,6 @@
 import type { SiteRendu } from "@/lib/site/types";
 import { FONT_INTER } from "@/components/mon-site/fonts";
-import { a, avecHonoraires, ListesHonoraires, Cta, actualitesAffichees, adresseLigne, avecActualites, avecAvis, avisAffiches, BlocContact, Credit, Etoiles, Faq, liensNav, MentionsLegales, nomAffiche, Visuel } from "@/components/mon-site/parts";
+import { LienArticle, LienBlog, a, avecHonoraires, ListesHonoraires, Cta, actualitesAffichees, adresseLigne, avecActualites, avecAvis, avisAffiches, BlocContact, Credit, Etoiles, Faq, liensNav, MentionsLegales, nomAffiche, Visuel } from "@/components/mon-site/parts";
 /* Template 3 — Performance : pensé pour convertir. Hero foncé (sombre) avec la prise de contact visible tout de suite,
    réassurance, un bouton d'action par domaine, appel à l'action final en accent. */
 
@@ -36,7 +36,7 @@ export function TemplatePerformance({ d }: { d: SiteRendu }) {
       <header className={`flex items-center justify-between gap-6 border-b border-[#EAECF0] py-5 ${px}`}>
         <p className="text-lg font-bold">{d.cabinet.nom}</p>
         <div className="flex items-center gap-7 text-sm text-[#475467]">
-          <nav className="hidden gap-7 @5xl:flex">{liensNav(d).filter((n) => n.id !== "contact").map((n) => <a key={n.id} href={`#${n.id}`} className="hover:text-black">{n.label(d)}</a>)}</nav>
+          <nav className="hidden gap-7 @5xl:flex">{liensNav(d).filter((n) => n.id !== "contact").map((n) => <a key={n.id} href={n.href} className="hover:text-black">{n.label(d)}</a>)}</nav>
           {d.cabinet.telephone && <a href={`tel:${d.cabinet.telephone.replace(/\s/g, "")}`} className="hidden font-semibold text-[#101828] @3xl:block">{d.cabinet.telephone}</a>}
           {a(d, "contact") && <Cta d={d} ancre="#contact-hero" className="rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ background: "var(--s-accent)", color: "var(--s-sur-accent)" }}>{rdv ? "Prendre RDV" : "Contact"}</Cta>}
         </div>
@@ -174,10 +174,12 @@ export function TemplatePerformance({ d }: { d: SiteRendu }) {
                   {x.date && <p className="text-xs text-[#667085]">{x.date}</p>}
                   <h3 className="mt-2 text-lg font-semibold">{x.titre}</h3>
                   <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#475467] group-open:line-clamp-none">{x.texte}</p>
+                  <LienArticle url={x.url} />
                 </summary>
               </details>
             ))}
           </div>
+          <LienBlog d={d} />
         </section>
       )}
 

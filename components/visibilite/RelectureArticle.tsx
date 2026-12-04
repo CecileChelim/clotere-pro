@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { markdownVersHtml, nbMots } from "@/lib/markdown";
+import { EditeurArticle } from "@/components/editeur/EditeurArticle";
 import { limiteRelecture, moisLabel, STATUT_ARTICLE, type Article } from "@/lib/visibilite";
 
 const prose = "text-[15px] leading-relaxed text-gray-700 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-medium [&_h2]:text-gray-950 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-semibold [&_h3]:text-gray-950 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1 [&_strong]:text-gray-950";
@@ -49,7 +50,7 @@ export function RelectureArticle({ article: a }: { article: Article }) {
 
       {a.statut === "a_relire" && (
         <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-          Relisez, corrigez si besoin, puis validez. Sans retour d&apos;ici le {dateLongue(limiteRelecture(a.pousse_le))}, l&apos;article sera validé automatiquement.
+          Relisez l&apos;article, corrigez-le si besoin avec « Corriger le texte », puis validez. Sans retour d&apos;ici le {dateLongue(limiteRelecture(a.pousse_le))}, l&apos;article sera validé automatiquement.
         </p>
       )}
       {a.statut === "modifs_demandees" && a.commentaire_client && (
@@ -65,10 +66,8 @@ export function RelectureArticle({ article: a }: { article: Article }) {
       <div className="card mt-6 p-6 sm:p-10">
         {edition ? (
           <div className="space-y-4">
-            <input value={titre} onChange={(e) => setTitre(e.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-3 text-xl font-medium text-gray-950 outline-none focus:border-gray-950" />
-            <textarea value={contenu} onChange={(e) => setContenu(e.target.value)} rows={24}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 font-mono text-sm leading-relaxed text-gray-800 outline-none focus:border-gray-950" />
-            <p className="text-xs text-gray-500">Mise en forme : « ## » pour un intertitre, « - » pour une liste, **texte** pour du gras.</p>
+            <input value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Titre de l'article" className="w-full rounded-xl border border-gray-200 px-4 py-3 text-2xl font-medium text-gray-950 outline-none focus:border-gray-950" />
+            <EditeurArticle valeur={contenu} onChange={setContenu} />
           </div>
         ) : (
           <article>
@@ -100,7 +99,7 @@ export function RelectureArticle({ article: a }: { article: Article }) {
               ) : (
                 <button type="button" onClick={() => setEdition(true)} className="btn-outline">Corriger le texte</button>
               )}
-              {edition && <button type="button" onClick={() => setEdition(false)} className="text-sm text-gray-500 hover:text-gray-950">Aperçu</button>}
+              {edition && <button type="button" onClick={() => setEdition(false)} className="text-sm text-gray-500 hover:text-gray-950">Voir le rendu final</button>}
               <button type="button" onClick={() => setDemande("")} className="text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-950">Demander des modifications</button>
               {msg && <span className={`text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.t}</span>}
             </div>
